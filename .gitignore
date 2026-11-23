@@ -1,0 +1,23 @@
+# Local R sessions and credentials
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+.Renviron
+.env
+.env.*
+*.pem
+# Build products and local checks
+*.o
+*.so
+*.dll
+*.dylib
+*.tar.gz
+*.Rcheck/
+inst/doc/
+build/
+# Local data and generated analysis artifacts
+data-private/
+results/
+output/
+.DS_Store

@@ -1,0 +1,145 @@
+---
+title: "Using splineBJM with Your Own Data"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Using splineBJM with Your Own Data}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+## Data contract
+
+Each subject needs repeated biomarker measurements, an observed event or
+censoring time, a 0/1 event indicator, and optionally time-constant baseline
+covariates. Long input identifies marker and value columns; wide input stores
+one numeric column per marker. Follow-up times are positive; measurement times
+may be negative but must be finite. Subject/time/marker keys must be unique.
+
+Split subjects before calling `sbjm_prepare()`. This prevents marker centers,
+scales, transformations, and factor levels from being learned from the test
+sample. The fitted object applies the saved training recipe automatically to
+raw `newdata` supplied to `predict()`.
+
+Baseline formulas support column names, interactions, and intercept controls.
+Continuous baseline covariates must be standardized using training-subject
+means and sample standard deviations before preparation; binary and factor
+variables are exempt. Apply the same training quantities to validation or
+prospective data. Creating these columns before preparation keeps the recipe
+serializable and prevents data-dependent formula calls from being re-estimated.
+
+```{r workflow, eval=FALSE}
+library(splineBJM)
+
+training_subject <- longitudinal_train[!duplicated(longitudinal_train$id), ]
+age_center <- mean(training_subject$age)
+age_scale <- sd(training_subject$age)
+longitudinal_train$age_z <-
+  (longitudinal_train$age - age_center) / age_scale
+longitudinal_test$age_z <-
+  (longitudinal_test$age - age_center) / age_scale
+
+train <- sbjm_prepare(
+  longitudinal_train,
+  id = "id", time = "time",
+  event_time = "event_time", event = "event",
+  marker = "marker", value = "value",
+  markers = c("marker_a", "marker_b"),
+  baseline = ~ age_z + sex,
+  transform = c(marker_b = "log")
+)
+
+model <- sbjm_fit(
+  train, tau = 12,
+  random = "RIS",
+  covariance = "RR_DIAG", rank = 1,
+  sharing = "separate",
+  covariance_time = "log-linear"
+)
+
+risk <- predict(
+  model, longitudinal_test,
+  landmark = c(3, 6), horizon = c(1, 2, 3)
+)
+
+sbjm_evaluate(risk)                    # tdROC AUC and BS
+sbjm_evaluate(risk, backend = "ipcw") # in-package tdAUC and BS
+sbjm_evaluate(risk, backend = "timeROC")
+```
+
+Prospective `newdata` may omit the outcome columns. Such predictions can be
+used operationally but cannot be passed to `sbjm_evaluate()`.
+
+## Smoothing choices
+
+The default `smoothing_scope = "pooled"` uses one smoothing parameter for each
+of the intercept, measurement-time, and baseline curve families. With
+`smoothing_scope = "marker"`, each outcome receives its own three parameters;
+the baseline parameter remains shared over that outcome's standardized
+baseline covariates.
+
+```{r marker-smoothing, eval=FALSE}
+lambda_start <- matrix(
+  10, nrow = length(train$markers), ncol = 3,
+  dimnames = list(train$markers, c("intercept", "time", "baseline"))
+)
+
+marker_hfs <- sbjm_fit(
+  train, tau = 12, smoothing_scope = "marker",
+  lambda = lambda_start, smoothing = "hfs"
+)
+
+marker_fixed <- sbjm_fit(
+  train, tau = 12, smoothing_scope = "marker",
+  lambda = lambda_start, smoothing = "fixed"
+)
+
+marker_hfs$fit$lambda_by_marker
+```
+
+The matrix may contain estimates from separate univariate fits. They are
+jointly updated in HFS mode and retained as plug-in values in fixed mode.
+
+## Model choices
+
+`random` selects marker-specific random intercepts (`RI`) or intercepts and
+slopes (`RIS`). `covariance` selects the random-effect covariance family, and
+`sharing` determines whether finite-event and long-term-survivor regimes share
+covariance parameters. The initial public families are `HCS`, `IND`, `UN`, and
+`RR_DIAG`; specialized block families remain internal.
+
+With `covariance_time = "constant"`, both covariance components are fixed over
+event time. With `"log-linear"`, both are functions of the original event time:
+
+\[
+\Omega(\widetilde T)=D(\widetilde T)\Omega_0D(\widetilde T),\qquad
+\sigma_k^2(\widetilde T)=\sigma_{k0}^2e^{\delta_k\widetilde T}.
+\]
+
+Here \(D(u)=\operatorname{blockdiag}_m\{e^{\gamma_m u/2}I_{q_m}\}\),
+with \(q_m=1\) for random intercepts and \(q_m=2\) for random intercepts and
+slopes. Each marker has its own variance trend, while random-effect
+correlations remain constant.
+
+No centering or rescaling is applied to \(\widetilde T\). Marker
+standardization in `sbjm_prepare()` is unrelated and affects only longitudinal
+values.
+
+## Evaluation choices
+
+The default `tdROC` backend calculates both AUC and Brier score. The returned
+`AUC` is `tdROC`'s empirical estimator; `AUC_integral` retains its integral
+estimator. The `ipcw` backend implements cumulative/dynamic AUC and IPCW Brier
+score locally. The `timeROC` backend uses `timeROC` for AUC and the same local
+Brier score. `censoring = "marginal"` is the default for IPCW methods;
+`censoring = "cox"` uses the prepared baseline design. Local IPCW weights use
+the evaluation cohort by default; set `ipcw_source = "training"` to fit them in
+the model-training cohort. `timeROC`
+uses evaluation-cohort weights for AUC regardless of that Brier-score option.
+
+The package does not silently change a requested backend or censoring model.
+Returned rows identify both estimators and weight sources and retain undefined
+AUC cells with a non-`ok` status.

@@ -1,0 +1,26 @@
+Package: splineBJM
+Type: Package
+Title: Spline Backward Joint Models for Dynamic Prediction
+Version: 0.1.16.9001
+Authors@R: person("Zhe", "Yin", role = c("aut", "cre"),
+    email = "yinzhe930727@gmail.com")
+Description: Fits spline backward joint models to multivariate longitudinal
+    biomarkers and a time-to-event outcome, produces dynamic event-risk
+    predictions, and evaluates them with time-dependent discrimination and
+    calibration metrics. Random-effect and residual covariance components can
+    be constant or log-linear in the original, uncentered and unscaled event
+    time. An optional full-support model uses fitted Weibull survival
+    and linear spline continuation without a separate long-term-survivor component.
+License: GPL (>= 3)
+Encoding: UTF-8
+Depends: R (>= 4.2.0)
+Imports: data.table, lme4, parallel, Rcpp, splines, stats, survival,
+        tdROC (>= 2.0), utils
+LinkingTo: Rcpp, RcppEigen
+Suggests: knitr, numDeriv, rmarkdown, testthat (>= 3.0.0), timeROC
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+RoxygenNote: 7.3.2
+NeedsCompilation: yes
+URL: https://github.com/yinzhe930727/spBJM
+BugReports: https://github.com/yinzhe930727/spBJM/issues
