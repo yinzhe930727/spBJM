@@ -215,3 +215,27 @@ test_that('power-four mapping preserves mass and handles rounding without droppi
   expect_equal(ns('.sbjm_quadrature_power')(list(quadrature=list(order=64L))),1L)
   expect_equal(ns('.sbjm_quadrature_power')(list(quadrature=list(quadrature_power=4L))),4L)
 })
+
+test_that("full-support state probabilities match direct Gaussian-Weibull integrals", {
+  f <- scalar_curve_object(time_multiplier = .3)
+  raw <- data.frame(id = 1L, t = 0, y = exp(5), fu = 12, ev = 0L)
+  raw$m1 <- raw$y
+  f$data <- sbjm_prepare(raw, id = "id", time = "t", event_time = "fu",
+    event = "ev", markers = "m1", format = "wide", transform = c(m1 = "log"),
+    standardize = FALSE)
+  f$recipe <- f$data$recipe
+  class(f) <- "spline_bjm"
+  z <- as.data.frame(sbjm_predict_states(f, landmark = 0, horizon = 2,
+    cutoffs = list(m1 = exp(7)), quad_order = 128L))
+  prior <- function(u) dnorm(5, u, sqrt(.2525)) * dweibull(u, 2, 5)
+  below <- function(u) {
+    mu <- 1.6*u + (.0025/.2525)*(5-u)
+    pnorm(7, mu, sqrt(.25 + .0025*.25/.2525))
+  }
+  integrate_part <- function(fun, a, b) integrate(fun, a, b, rel.tol = 1e-10)$value
+  den <- integrate_part(prior, 0, 10) + integrate_part(prior, 10, Inf)
+  joint <- function(u) prior(u)*below(u)
+  expected <- c(integrate_part(prior, 0, 2),
+                integrate_part(joint, 2, 10) + integrate_part(joint, 10, Inf)) / den
+  expect_equal(z$probability, c(expected, 1 - sum(expected)), tolerance = 1e-8)
+})

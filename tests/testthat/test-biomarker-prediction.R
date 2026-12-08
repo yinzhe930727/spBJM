@@ -146,3 +146,62 @@ test_that("a fitted model without baseline covariates supports biomarker predict
   expect_true(all(is.finite(summary(out)$estimate)))
   expect_output(print(out), "pointwise densities")
 })
+
+test_that("state predictions use all history and interpret marker scales consistently", {
+  f <- biomarker_model_fixture("RIS")
+  d <- f$data
+  d$data <- d$data[d$data$subject_id %in% c("1", "2"), ]
+  # No target marker before the landmark for one participant.
+  d$data <- d$data[!(d$data$subject_id == "1" & d$data$oc == "m2" & d$data$time <= 1), ]
+  a <- list(object = f, newdata = d, landmark = 1, horizon = c(3, 5))
+  calc <- function(cuts, ...) do.call(sbjm_predict_states, c(a, list(cutoffs = cuts, ...)))
+  all <- calc(list(m1 = 0, m2 = c(1, 2)))
+  single <- calc(list(m2 = c(1, 2)))
+  b <- as.data.frame(single)
+  expect_equal(all$probabilities$probability[all$probabilities$marker == "m2"], b$probability)
+  expect_equal(calc(list(m2 = log(c(1, 2))), scale = "transformed")$probabilities$probability, b$probability)
+  zcuts <- (log(c(1, 2)) - f$recipe$marker_center[["m2"]]) / f$recipe$marker_scale[["m2"]]
+  expect_equal(calc(list(m2 = zcuts), scale = "model")$probabilities$probability, b$probability)
+  binned <- subset(b, subject_id == "1" & horizon == 3)
+  coarser <- subset(calc(list(m2 = 2))$probabilities, subject_id == "1" & horizon == 3)
+  expect_equal(sum(binned$probability[2:3]), coarser$probability[2])
+  risk <- as.data.frame(do.call(stats::predict, a))
+  one <- calc(list(m2 = numeric()))$probabilities
+  expect_equal(one$probability[one$state == "event"], risk$risk)
+  expect_equal(one$probability[one$state == "event_free"], 1 - risk$risk)
+  expect_error(calc(list(other = 3)), "marker")
+  expect_error(calc(list(m1 = c(2, 1))), "increasing")
+  expect_error(calc(list(m2 = 0)), "domain")
+  truncated <- d
+  truncated$data <- truncated$data[truncated$data$time <= 1, ]
+  expect_equal(sbjm_predict_states(f, truncated, 1, c(3, 5), list(m2 = c(1, 2)))$probabilities, b)
+  empty <- d
+  empty$data <- empty$data[empty$data$time > 1, ]
+  expect_error(sbjm_predict_states(f, empty, 1, 3, list(m2 = 1)), "no marker history")
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off())
+  expect_invisible(plot(all, subject_id = "1"))
+})
+
+test_that("training cutoffs and transformed-unit ranges generalize to power recipes", {
+  f <- biomarker_model_fixture()
+  # With the same model-space data, changing the recorded transformation affects
+  # which response inverses can be used, not transformed-scale probabilities.
+  for (kind in c("sqrt", "power", "log1p")) {
+    f$recipe$transform$m1 <- list(name = kind)
+    f$data$recipe <- f$recipe
+    d <- f$data
+    d$data <- d$data[d$data$subject_id == "1", ]
+    tt <- sbjm_predict_states(f, d, 1, 4, list(m1 = 0), scale = "transformed")
+    if (kind == "log1p") {
+      expect_equal(sbjm_predict_states(f, d, 1, 4, list(m1 = 0))$probabilities$probability,
+                   tt$probabilities$probability)
+    } else {
+      expect_error(sbjm_predict_states(f, d, 1, 4, list(m1 = 0)), "transformed or model")
+    }
+    tr <- sbjm_predict_states(f, d, 1, 4, markers = "m1", scale = "transformed")
+    vals <- f$data$data$y[f$data$data$oc == "m1"] * f$recipe$marker_scale[["m1"]] +
+      f$recipe$marker_center[["m1"]]
+    expect_equal(tr$cutoffs$m1, unname(quantile(vals, c(.25, .5, .75))))
+  }
+})
