@@ -14,6 +14,8 @@ The user-facing workflow includes:
 5. `sbjm_test_marker()` screens a selected biomarker using CE/CCA bootstrap tests.
 6. `sbjm_predict_biomarker()` predicts a future biomarker density conditional on
    remaining event-free through the future time.
+7. `sbjm_predict_states()` combines event risk with the probabilities of remaining
+   event-free in user-defined biomarker ranges.
 
 Data splitting is deliberately outside the package so that cross-validation
 and external validation relearn preprocessing correctly within each training
@@ -160,12 +162,35 @@ training-subject mean zero and sample standard deviation one before
 Apply the saved training centers and scales to `newdata`. Marker transformations
 and standardization are learned by `sbjm_prepare()` and replayed unchanged.
 
+## Predict event risk and biomarker ranges
+
+For a model fitted with eGFR and log-transformed UPCR (named `ratio`), the
+following call uses five eGFR boundaries and three log(UPCR) boundaries.
+Each marker's prediction uses the available history of all fitted markers.
+
+```r
+states <- sbjm_predict_states(
+  fit, newdata = patient_data, landmark = c(3, 6), horizon = seq(0.1, 3, 0.1),
+  cutoffs = list(eGFR = c(15, 30, 45, 60, 90), ratio = c(-1, 0, 1)),
+  scale = c(eGFR = "response", ratio = "transformed")
+)
+as.data.frame(states)
+plot(states)  # patient_data contains one subject
+```
+
+At each prediction time, the event probability and the event-free range
+probabilities sum to one separately for each marker. Supply any number of
+strictly increasing boundaries per marker. An empty vector gives one
+event-free band. With cutoffs omitted, the function uses training-measurement
+quartiles for each selected marker and selects all fitted markers by default.
+When predicting multiple subjects, select one with `plot(states, subject_id = ...)`.
+
 ## Production builds
 
 Use an installed source package for production fitting:
 
 ```r
-install.packages("splineBJM_0.1.16.9001.tar.gz", repos = NULL, type = "source")
+install.packages("splineBJM_0.1.16.9002.tar.gz", repos = NULL, type = "source")
 library(splineBJM)
 ```
 

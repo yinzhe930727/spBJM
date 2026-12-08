@@ -1,3 +1,10 @@
+# splineBJM 0.1.16.9002
+
+- Add `sbjm_predict_states()` for event risk and event-free ranges of any
+  fitted continuous marker, with marker-specific cutoffs and scales.
+- Add `as.data.frame()` and `plot()` methods for inspecting the probabilities
+  and displaying individual landmark predictions.
+
 # splineBJM 0.1.16.9000
 
 - Add explicit full-support `lts = FALSE` estimation with fitted Weibull survival,
