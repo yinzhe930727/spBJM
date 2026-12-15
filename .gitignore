@@ -21,3 +21,16 @@ data-private/
 results/
 output/
 .DS_Store
+
+# Simulation libraries and local fitting state
+/simulations/libraries/
+/simulations/modules/future/protocol.rds
+/simulations/**/*.rds
+/simulations/**/*.RData
+/simulations/**/*.rda
+# Only the five source archives pinned for manuscript reproduction
+!/simulations/packages/JMbayes2_0.6-0.tar.gz
+!/simulations/packages/splineBJM_0.1.15.tar.gz
+!/simulations/packages/splineBJM_0.1.16.9001.tar.gz
+!/simulations/packages/splineBJM_0.1.16.9002.tar.gz
+!/simulations/packages/tdROC_2.0.tar.gz

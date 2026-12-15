@@ -1,0 +1,9 @@
+K,method,attempted,primary,rcond,strict,completed,workflow_qualified,median_seconds
+1,JMbayes2,100,100,100,100,100,100,787.7725
+1,SLBJM,100,59,59,59,59,5,1580.855
+1,landmark_cox,100,100,100,100,100,100,2.4685
+1,splineBJM,100,100,87,87,100,100,198.2945
+5,JMbayes2,100,95,95,95,100,95,20470.6215
+5,SLBJM,100,59,59,59,59,0,5263.9825
+5,landmark_cox,100,100,100,100,100,100,2.8725
+5,splineBJM,100,100,0,0,100,100,382.18600000000004

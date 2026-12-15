@@ -1,4 +1,14 @@
-# Initial repository source
+# Manuscript simulations and package source
+
+The [simulation directory](simulations/README.md) contains the 14 December
+2026 reproducibility bundle. The bundled splineBJM 0.1.16.9002 source was
+built from commit `42cd4b695945e506feb2eabde294138e0b8cf7ca`. Section 4.1
+uses version 0.1.15 and Section 4.2 uses version 0.1.16.9001. Section 4.3
+uses the screening scripts in `simulations/modules/screening/`.
+The [source and license notes](simulations/LICENSES.md) identify the bundled
+dependencies. The package build excludes the entire simulation directory.
+
+## Initial repository source (November 2026)
 
 Prepared 23 November 2026 from splineBJM 0.1.16.9001, the development source
 used for the manuscript's full-support future-biomarker prediction work.
@@ -11,11 +21,3 @@ the maintainer email and repository URLs, removes generated DESCRIPTION
 fields, updates the obsolete installation example, and corrects the vignette's
 covariance formula to match the existing marker-specific implementation.
 The package version and GPL (>= 3) license are retained.
-
-The manuscript's risk-prediction results used splineBJM 0.1.15; the future
-biomarker experiment used 0.1.16.9001. This repository is the package development
-source, not a replacement for the frozen, version-specific manuscript
-reproduction bundle. No simulation or AASK result files are included.
-
-Generated vignette HTML, binaries, package archives, local environments, and
-patient data are excluded. The vignette is rebuilt from its R Markdown source.

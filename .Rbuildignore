@@ -2,3 +2,5 @@
 ^\.gitignore$
 ^PROVENANCE\.md$
 ^CHECKING\.md$
+^simulations$
+^\.gitattributes$

@@ -1,0 +1,4 @@
+# Keep the distributed checksums valid on every platform.
+simulations/** -text
+simulations/**/*.csv whitespace=cr-at-eol
+simulations/checksums.csv whitespace=cr-at-eol

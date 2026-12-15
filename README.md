@@ -45,6 +45,31 @@ data, fitted patient objects, or individual-level prediction results. See
 [PROVENANCE.md](PROVENANCE.md) for the source snapshot and manuscript version
 information. The existing GPL (>= 3) package license is retained.
 
+## Reproduce the manuscript simulations
+
+From a clone or an extracted GitHub ZIP, run the following commands in a
+terminal at the repository root. You need R 4.2.2 or later.
+
+```sh
+cd simulations
+Rscript verify.R
+Rscript setup.R
+Rscript reproduce.R
+```
+
+Open `simulations/results/archive/` from the repository root to find Table 2
+and Figures 1 and 2. This quick run uses the archived simulation records.
+The [simulation guide](simulations/README.md) also explains how to regenerate
+the synthetic cohorts, refit each model and compare the results. The
+[validation report](simulations/validation/README.md) describes the pilot runs
+and numerical differences.
+
+The scripts use the package versions from the original studies. The
+[current source archive](simulations/packages/splineBJM_0.1.16.9002.tar.gz)
+is included for the [synthetic example](simulations/example.R).
+The simulations are separate from the R package installation. No AASK
+records or fitted clinical models are included.
+
 ## Optional LTS component (0.1.16.9001 development version)
 
 The fast native engine supports both modes. Existing calls keep the separate
