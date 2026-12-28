@@ -63,7 +63,8 @@ versions <- c(current = "0.1.16.9002", historical = "0.1.15", full_support = "0.
 selected <- if (mode == "all") names(versions) else intersect(mode, names(versions))
 if (length(selected)) install_local("tdROC", "2.0", shared)
 for (id in selected) {
-  install_local("splineBJM", versions[[id]], file.path("libraries", id))
+  package <- if (id == "current") "spBJM" else "splineBJM"
+  install_local(package, versions[[id]], file.path("libraries", id))
 }
 if ("historical" %in% selected) install_local("JMbayes2", "0.6-0", "libraries/historical")
 message("Setup complete for ", mode, ".")

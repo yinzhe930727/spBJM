@@ -1,4 +1,4 @@
 library(testthat)
-library(splineBJM)
+library(spBJM)
 
-test_check("splineBJM")
+test_check("spBJM")

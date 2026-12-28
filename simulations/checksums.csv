@@ -1,7 +1,7 @@
 file,md5
 GUIDE.md,14fdda890d75c0b6545f02b134744502
-LICENSES.md,aa3b29ea36db4f64df83d11446ce8ae9
-README.md,3ce1ea588f76902acafc403b5b9d8ef2
+LICENSES.md,d6df6455df2f0a4043b362795cf6ff39
+README.md,5a20c1da9e67e198e1d09c535c905b88
 collect.R,0fa64909a9ef4acea621b77464fcc8e5
 compare.R,a3389f7cb6fce412e7076926d096d99b
 environment/archived_risk_runtime.json,aed396c34cadeb9337caba963acc7238
@@ -38,6 +38,7 @@ modules/screening/source/R/survival_working_model.R,90375949ed60a9bb60c1174a3d15
 modules/screening/source/simulation/aggregate_parametric_results.R,b0eaf22cb734b9dbb1b88bba90f5d5ca
 modules/screening/source/simulation/run_one_parametric_replication.R,523e67f90e8ff8fc9c83a82bfb5720ce
 packages/JMbayes2_0.6-0.tar.gz,3f9b20cf7fb817b6b2e0a24aaaf7ea8e
+packages/spBJM_0.1.16.9002.tar.gz,4029c2837ee58c1a4cefb9e5ae0fadd4
 packages/splineBJM_0.1.15.tar.gz,53ef88e4708ba3342f0298d9d658e3f7
 packages/splineBJM_0.1.16.9001.tar.gz,238e17c24bbf56a924e31c8dbf843710
 packages/splineBJM_0.1.16.9002.tar.gz,0a0b1aa401a048502285907b82596760
@@ -56,13 +57,13 @@ reference_results/screening/null_replications.csv.gz,0ef5f07af6773ba2de72268ccd0
 reference_results/screening/power_replications.csv.gz,0678f3082490da3fc728a24d5be58d9c
 refit.R,28c82aec7066bf58a90ccaf2eaadffe9
 reproduce.R,5b3ceddf4983506f1b7276175db8366a
-scripts/common.R,81df3160ca26c6e8d4bc8e8b8588a104
+scripts/common.R,7127434a58165e37c62720f563fde4a1
 scripts/figure1.R,c1e261258c50a5105653e08ce5eb60db
 scripts/figure2.R,89888980a5d8200add7de597fc444d14
 scripts/figure_style.R,efdd062033672115d7b75e85f63d657e
 scripts/screening.R,43543d246d84411a2e482e67feffb2e6
 scripts/table2.R,0bdef5a99c331b5578d3503626d8b436
-setup.R,43521606db60ef581e20589ea08d2dd0
+setup.R,889e4a7ffacce7f83ce06ea5ff6f4387
 validation/README.md,fda62956bb8f4f08ccba827b0f09d20e
 validation/package-check.txt,22463c6ef96c58a5b7bc3385953e0c04
 validation/pilot_risk.csv,6689dee356cd9efc577f1061fdf4fd50

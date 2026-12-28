@@ -460,11 +460,11 @@
     # Set paths before deserializing any package-scoped worker inputs.
     initialize_paths <- function(paths) .libPaths(paths)
     environment(initialize_paths) <- baseenv()
-    package_path <- getNamespaceInfo(asNamespace("splineBJM"), "path")
+    package_path <- getNamespaceInfo(asNamespace("spBJM"), "path")
     parallel::clusterCall(cluster, initialize_paths,
       unique(c(dirname(package_path), .libPaths())))
     initialize_context <- function(context) {
-      initialize <- get(".sbjm_constancy_lme4_context", asNamespace("splineBJM"))
+      initialize <- get(".sbjm_constancy_lme4_context", asNamespace("spBJM"))
       context$lme4 <- initialize(context$subjects, context$random, context$lme4_control)
       assign(".sbjm_constancy_bootstrap_context", context, envir = .GlobalEnv)
       context$lme4$provenance

@@ -1,4 +1,4 @@
-#' splineBJM: spline backward joint models
+#' spBJM: semiparametric backward joint models
 #'
 #' The package exposes one preparation function, one fitting function, the
 #' standard [predict()] generic, one evaluation function, and a main-model-only
@@ -21,6 +21,6 @@
 #' @import data.table
 #' @importFrom stats optim optimize plogis qlogis setNames weighted.mean
 #' @importFrom utils head tail
-#' @useDynLib splineBJM, .registration = TRUE
+#' @useDynLib spBJM, .registration = TRUE
 #' @importFrom Rcpp evalCpp
 "_PACKAGE"

@@ -7,7 +7,7 @@ biomarker_model_fixture <- function(random = "RI", effect = 1) {
   data <- sbjm_prepare(raw, id = "id", time = "visit", event_time = "fup",
     event = "event", markers = c("m1", "m2"), format = "wide",
     transform = c(m2 = "log"))
-  basis <- splineBJM:::sbjm_basis_maker(c(0, 6), df = 4L)
+  basis <- spBJM:::sbjm_basis_maker(c(0, 6), df = 4L)
   u <- seq(0, 6, length.out = 4L)
   coefficients <- cbind(1 + effect * u / 4, -1 + effect * u / 5,
     rep(.2, 4), rep(.1, 4))
@@ -18,9 +18,9 @@ biomarker_model_fixture <- function(random = "RI", effect = 1) {
     omega = if (random == "RI") list(family = "HCS", sd = c(.7, .9), rho = .4) else
       list(family = "IND", sd = c(.7, .15, .9, .2)),
     residual = list(family = "MARKER_DIAG", variance = c(.3, .4)))
-  subject <- splineBJM:::sbjm_subject_table(data$data,
+  subject <- spBJM:::sbjm_subject_table(data$data,
     unique(as.character(data$data$subject_id)), data$baseline)
-  survival <- splineBJM:::sbjm_fit_survival(subject, data$baseline)
+  survival <- spBJM:::sbjm_fit_survival(subject, data$baseline)
   structure(list(fit = fit, data = data, recipe = data$recipe,
     survival = survival), class = "spline_bjm")
 }
@@ -37,13 +37,13 @@ test_that("future Gaussian components match independent dense conditioning", {
     data$data <- data$data[as.character(data$data$subject_id) == "1", ]
     out <- sbjm_predict_biomarker(object, data, landmark = 1, horizon = 4,
       scale = "model", step = .5)
-    kernel <- splineBJM:::.sbjm_prediction_kernel(object$fit)
-    sd <- splineBJM:::sbjm_subject_data(data$data, "1", data$markers, data$baseline, cutoff = 1)[[1]]
+    kernel <- spBJM:::.sbjm_prediction_kernel(object$fit)
+    sd <- spBJM:::sbjm_subject_data(data$data, "1", data$markers, data$baseline, cutoff = 1)[[1]]
     Z <- kernel$random_design(sd)
-    X <- splineBJM:::sbjm_X_tail(sd, 2L, 0L)
+    X <- spBJM:::sbjm_X_tail(sd, 2L, 0L)
     future <- list(y = c(0, 0), mk = 1:2, t = c(5, 5), x = numeric())
     Zf <- kernel$random_design(future)
-    Xf <- splineBJM:::sbjm_X_tail(future, 2L, 0L)
+    Xf <- spBJM:::sbjm_X_tail(future, 2L, 0L)
     for (j in unique(out$components$component)) {
       d <- out$components[out$components$component == j, ]
       u <- d$event_time[1]
@@ -74,7 +74,7 @@ test_that("future conditioning restricts support without leaking future outcomes
   landmark <- sbjm_predict_biomarker(object, data, landmark = 1, horizon = 4,
     conditioning = "landmark")
   expect_true(all(future$components$interval_left >= 5))
-  for (d in splineBJM:::.sbjm_biomarker_groups(future)) {
+  for (d in spBJM:::.sbjm_biomarker_groups(future)) {
     expect_equal(sum(d$weight), 1, tolerance = 1e-14)
     old <- subset(landmark$components, subject_id == d$subject_id[1] &
       marker == d$marker[1] & interval_left >= 5)
@@ -98,8 +98,8 @@ test_that("density integrates and response summaries respect transformations", {
   x <- sbjm_predict_biomarker(object, landmark = 1, horizon = 4)
   y <- sbjm_predict_biomarker(object, landmark = 1, horizon = 4, conditioning = "landmark")
   expect_equal(summary(x)$estimate, summary(y)$estimate, tolerance = 1e-12)
-  for (d in splineBJM:::.sbjm_biomarker_groups(x)) {
-    dist <- splineBJM:::.sbjm_biomarker_distribution(d, x)
+  for (d in spBJM:::.sbjm_biomarker_groups(x)) {
+    dist <- spBJM:::.sbjm_biomarker_distribution(d, x)
     expect_equal(integrate(function(v) exp(dist$logdensity(v)),
       if (d$marker[1] == "m1") -Inf else 0, Inf)$value, 1, tolerance = 1e-7)
     q <- dist$quantile(c(.025, .5, .975))
@@ -118,7 +118,7 @@ test_that("density integrates and response summaries respect transformations", {
 test_that("mixture mode searches all peaks instead of averaging component modes", {
   d <- data.frame(marker = "m", weight = c(.8, .2), mean = c(-3, 3), sd = c(1, .1))
   x <- list(scale = "model")
-  dist <- splineBJM:::.sbjm_biomarker_distribution(d, x)
+  dist <- spBJM:::.sbjm_biomarker_distribution(d, x)
   expect_equal(dist$mode(), 3, tolerance = 1e-5)
   expect_lt(dist$mean, 0)
 })
@@ -129,7 +129,7 @@ test_that("zero future support and invalid forecast times fail explicitly", {
   expect_error(sbjm_predict_biomarker(object, landmark = 1, horizon = 1, markers = "no"), "unknown")
   testthat::local_mocked_bindings(sbjm_surv = function(object, subject, times, ...) {
     matrix(0, nrow(subject), length(times))
-  }, .package = "splineBJM")
+  }, .package = "spBJM")
   expect_error(sbjm_predict_biomarker(object, landmark = 1, horizon = 1), "zero posterior")
 })
 

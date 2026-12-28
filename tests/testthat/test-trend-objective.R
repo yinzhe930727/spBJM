@@ -11,7 +11,7 @@ test_that("contracted trend objective and gradient preserve RI/RIS algebra", {
       trace<-colSums(sweep(S,1,as.numeric(t(inverse)),'*')*exp(-rate%o%x))
       .5*(sum(w)*logdet+sum(w*(block*sum(delta)*x+trace)))
     }
-    objective<-splineBJM:::.sbjm_trend_objective(S,w,x,inverse,logdet,K)
+    objective<-spBJM:::.sbjm_trend_objective(S,w,x,inverse,logdet,K)
     error<-abs(objective$fn(slope)-reference(slope))/(1+abs(reference(slope)))
     eps<-1e-6
     numeric_gradient<-vapply(seq_len(K),function(j){
@@ -38,7 +38,7 @@ test_that("matched covariance moments have a zero trend score", {
     as.numeric(O * (multiplier %o% multiplier))
   }, numeric(q * q))
   co <- chol(O)
-  obj <- splineBJM:::.sbjm_trend_objective(
+  obj <- spBJM:::.sbjm_trend_objective(
     S, w, x, chol2inv(co), 2 * sum(log(diag(co))), K
   )
   expect_lt(max(abs(obj$gr(slope))), 1e-10)

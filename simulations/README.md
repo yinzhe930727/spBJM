@@ -1,6 +1,6 @@
 # Reproducing the spBJM simulations
 
-This folder accompanies *Flexible semiparametric backward joint model for dynamic prediction with multiple longitudinal variables*. It covers Sections 4.1–4.3. It contains no AASK records. You can reproduce the simulation displays without access to the clinical data or the private repository.
+This folder accompanies *Flexible semiparametric backward joint model for dynamic prediction with multiple longitudinal variables*. It covers Sections 4.1–4.3. It contains no AASK records. You can reproduce the simulation displays without access to the clinical data.
 
 ## Start here
 
@@ -28,13 +28,13 @@ The archive run does not fit models, decide which fits qualify, score prediction
 
 ### Installation notes
 
-The bundled R sources are splineBJM 0.1.15 for Section 4.1, 0.1.16.9001 for Section 4.2 and 0.1.16.9002 for the example, plus JMbayes2 0.6-0 and tdROC 2.0. Setup gives each splineBJM version its own library. Other dependencies come from your R library or CRAN. Their versions may differ from [the test environment](environment/pilot_versions.csv).
+Sections 4.1 and 4.2 use the original `splineBJM` 0.1.15 and 0.1.16.9001, respectively. The synthetic example uses `spBJM` 0.1.16.9002. The original `splineBJM` 0.1.16.9002 source is retained for comparison. The bundle also includes JMbayes2 0.6-0 and tdROC 2.0. Setup gives each version its own library. Other dependencies come from your R library or CRAN. Their versions may differ from [the test environment](environment/pilot_versions.csv).
 
 The plots use ggplot2 3.5 or later. If R builds ragg from source on Linux, install the development libraries for FreeType, fontconfig, HarfBuzz, FriBidi, PNG, TIFF, JPEG and WebP. For the archive workflow in a fresh R console, set this folder as the working directory and run `source("verify.R")`, `source("setup.R")` and `source("reproduce.R")` in order.
 
 ## Try the current R package
 
-The method is called spBJM. The R package is named **splineBJM**. Run the following commands to install version 0.1.16.9002 locally and fit a small synthetic example.
+The method and the R package are both named **spBJM**. Run the following commands to install version 0.1.16.9002 locally and fit a small synthetic example.
 
 ```sh
 Rscript setup.R current
@@ -46,7 +46,7 @@ To use the package interactively from this folder, start a fresh R session and r
 ```r
 source("scripts/common.R")
 use_library("current")
-help("sbjm_fit", package = "splineBJM")
+help("sbjm_fit", package = "spBJM")
 ```
 
 The package source includes tests, function documentation and a worked vignette. Source installations require a C++ toolchain. Full simulations also need Fortran and the development libraries required by the dependencies. Use Rtools on Windows or the command line tools and a compatible Fortran installation on macOS.

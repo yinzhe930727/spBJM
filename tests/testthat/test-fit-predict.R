@@ -35,13 +35,13 @@ test_that("the omnibus null shares constant finite and LTS means", {
     baseline = ~ age_z + sex
   )
   ids <- unique(as.character(data$data$subject_id))
-  subject <- splineBJM:::sbjm_subject_table(data$data, ids, data$baseline)
-  survival <- splineBJM:::sbjm_fit_survival(subject, data$baseline)
-  support <- splineBJM:::sbjm_support(subject, survival, 6, n_int = 2L)
-  sdat <- splineBJM:::sbjm_subject_data(
+  subject <- spBJM:::sbjm_subject_table(data$data, ids, data$baseline)
+  survival <- spBJM:::sbjm_fit_survival(subject, data$baseline)
+  support <- spBJM:::sbjm_support(subject, survival, 6, n_int = 2L)
+  sdat <- spBJM:::sbjm_subject_data(
     data$data, ids, data$markers, data$baseline
   )
-  fit <- splineBJM:::.sbjm_fit_core(
+  fit <- spBJM:::.sbjm_fit_core(
     sdat, support, data$markers, data$baseline, 6, df = 4L,
     lambda = c(intercept = 0, time = 0, baseline = 0),
     smoothing = "fixed", maxit = 2L, random = "RI",
@@ -68,7 +68,7 @@ test_that("the omnibus null shares constant finite and LTS means", {
   restriction[fit$nD + 2L, fit$nD + fit$nE + 2L] <- 1
   expect_identical(qr(restriction)$rank, fit$nE * fit$df + 2L)
 
-  full_at_null <- splineBJM:::.sbjm_fit_core(
+  full_at_null <- spBJM:::.sbjm_fit_core(
     sdat, support, data$markers, data$baseline, 6, df = 4L,
     lambda = c(intercept = 0, time = 0, baseline = 0),
     smoothing = "fixed", maxit = 0L, random = "RI",
@@ -89,7 +89,7 @@ test_that("the omnibus null shares constant finite and LTS means", {
     custom_map[(j - 1L) * fit$df + seq_len(fit$df), j] <- 1
     custom_map[fit$nD + j, fit$nE + j] <- 1
   }
-  custom <- splineBJM:::.sbjm_fit_core(
+  custom <- spBJM:::.sbjm_fit_core(
     sdat, support, data$markers, data$baseline, 6, df = 4L,
     lambda = c(intercept = 0, time = 0, baseline = 0),
     smoothing = "fixed", maxit = 1L, random = "RI",
@@ -101,7 +101,7 @@ test_that("the omnibus null shares constant finite and LTS means", {
                                      crossprod(custom_map, custom$theta))
   expect_equal(custom$theta, drop(projection), tolerance = 1e-12)
   expect_error(
-    splineBJM:::.sbjm_fit_core(
+    spBJM:::.sbjm_fit_core(
       sdat, support, data$markers, data$baseline, 6, df = 4L,
       smoothing = "fixed", maxit = 0L,
       mean_map = custom_map[-1L, , drop = FALSE], verbose = FALSE
@@ -146,7 +146,7 @@ test_that("every public covariance configuration is executable", {
         specification$sharing == "shared") {
       expect_equal(
         model$fit$Omega_lts_evaluated,
-        splineBJM:::sbjm_Omega(
+        spBJM:::sbjm_Omega(
           model$fit$omega, u = 6, trend = model$fit$omega_trend
         )
       )
@@ -203,20 +203,20 @@ test_that("HFS transactions commit or roll back synchronized states", {
   old_lambda <- c(intercept = 10, time = 10, baseline = 10)
   new_lambda <- c(intercept = 20, time = 30, baseline = 40)
 
-  rollback <- splineBJM:::.sbjm_hfs_transaction(
+  rollback <- spBJM:::.sbjm_hfs_transaction(
     old_fit, old_lambda, candidate, new_lambda
   )
   expect_false(rollback$committed)
   expect_identical(rollback$fit, old_fit)
   expect_identical(rollback$lambda, old_lambda)
   expect_gt(
-    splineBJM:::.sbjm_fixed_cycle_iterations(old_fit) +
-      splineBJM:::.sbjm_fixed_cycle_iterations(candidate),
-    splineBJM:::.sbjm_fixed_cycle_iterations(rollback$fit)
+    spBJM:::.sbjm_fixed_cycle_iterations(old_fit) +
+      spBJM:::.sbjm_fixed_cycle_iterations(candidate),
+    spBJM:::.sbjm_fixed_cycle_iterations(rollback$fit)
   )
 
   candidate$converged <- TRUE
-  commit <- splineBJM:::.sbjm_hfs_transaction(
+  commit <- spBJM:::.sbjm_hfs_transaction(
     old_fit, old_lambda, candidate, new_lambda
   )
   expect_true(commit$committed)
@@ -255,7 +255,7 @@ test_that("marker-specific HFS updates every outcome smoothing group", {
     data, tau = 6, smoothing = "hfs", smoothing_scope = "marker",
     maxit = 30L, tol = 0.05, hfs_maxit = 2L, n_int = 2L, df = 4L
   )
-  groups <- splineBJM:::.sbjm_smoothing_groups(data$markers, "marker")
+  groups <- spBJM:::.sbjm_smoothing_groups(data$markers, "marker")
   expect_length(model$fit$lambda, length(groups))
   expect_true(all(is.finite(model$fit$lambda) & model$fit$lambda > 0))
   expect_setequal(unique(model$fit$lambda_trace$group), groups)

@@ -1,4 +1,4 @@
-// Spline BJM optimized numerical backend for the local Spline BJM reproduction.
+// Optimized numerical backend for the semiparametric backward joint model.
 //
 // Batched subject-by-component Gaussian/posterior kernels with:
 //   * covariance-state factorization reuse: Omega^{-1} and log|Omega| arrive

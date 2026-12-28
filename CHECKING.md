@@ -4,12 +4,12 @@ From the repository directory, with package dependencies installed:
 
 ```sh
 R CMD build .
-R CMD check --no-manual splineBJM_0.1.16.9002.tar.gz
+R CMD check --no-manual spBJM_0.1.16.9002.tar.gz
 ```
 
 The build regenerates the HTML vignette and requires Pandoc. For environments
 without Pandoc, use `R CMD build --no-build-vignettes .` followed by
-`R CMD check --no-manual --ignore-vignettes splineBJM_0.1.16.9002.tar.gz`.
+`R CMD check --no-manual --ignore-vignettes spBJM_0.1.16.9002.tar.gz`.
 
 The package check runs the examples and the testthat suite, including synthetic
 fixtures for two-part and full-support estimation, prediction, screening,

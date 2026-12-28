@@ -1,6 +1,6 @@
-# spBJM / splineBJM
+# spBJM
 
-`splineBJM` is a pre-release R package for spline backward joint models and
+`spBJM` is an R package for semiparametric backward joint models and
 dynamic event-risk prediction from multivariate longitudinal biomarkers.
 
 The user-facing workflow includes:
@@ -23,16 +23,16 @@ sample.
 
 ## Installation
 
-The GitHub repository is named `spBJM`; the R package and namespace remain
-`splineBJM`. This repository is private during manuscript preparation, with
-public access planned after publication. Installation from GitHub currently
-requires repository access.
+Install the development version from GitHub in R.
 
 ```r
 install.packages("remotes")
 remotes::install_github("yinzhe930727/spBJM", build_vignettes = FALSE)
-library(splineBJM)
+library(spBJM)
 ```
+
+The package was previously named `splineBJM`. For new analyses, use
+`library(spBJM)` and the same `sbjm_*` functions as before.
 
 For a local checkout, run `R CMD INSTALL .` from the repository directory after
 installing the dependencies listed in `DESCRIPTION`. Compilation requires R
@@ -64,9 +64,9 @@ the synthetic cohorts, refit each model and compare the results. The
 [validation report](simulations/validation/README.md) describes the pilot runs
 and numerical differences.
 
-The scripts use the package versions from the original studies. The
-[current source archive](simulations/packages/splineBJM_0.1.16.9002.tar.gz)
-is included for the [synthetic example](simulations/example.R).
+The original studies use archived versions of `splineBJM`. The
+[synthetic example](simulations/example.R) uses the new `spBJM` package.
+Run `Rscript setup.R current` and `Rscript example.R` from `simulations/` to try it.
 The simulations are separate from the R package installation. No AASK
 records or fitted clinical models are included.
 
@@ -124,7 +124,7 @@ that the underlying moment exists.
 ## Minimal own-data workflow
 
 ```r
-library(splineBJM)
+library(spBJM)
 
 # Split subjects before preprocessing.
 train_id <- sample(unique(raw$id), 0.7 * length(unique(raw$id)))
@@ -212,17 +212,17 @@ When predicting multiple subjects, select one with `plot(states, subject_id = ..
 
 ## Production builds
 
-Use an installed source package for production fitting:
+To install the bundled source from the repository root, run the following in R.
 
 ```r
-install.packages("splineBJM_0.1.16.9002.tar.gz", repos = NULL, type = "source")
-library(splineBJM)
+install.packages("simulations/packages/spBJM_0.1.16.9002.tar.gz", repos = NULL, type = "source")
+library(spBJM)
 ```
 
 Development loading through `pkgload::load_all()` can compile without compiler
 optimization. When developing from source, use
 `options(pkg.build_extra_flags = FALSE)` before loading. Rebuild an existing
-debug binary once with `pkgbuild::compile_dll("splineBJM", force = TRUE)` after
+debug binary once with `pkgbuild::compile_dll("spBJM", force = TRUE)` after
 setting that option. Setting the option alone does not replace a cached binary.
 These build settings do not change the statistical model or its diagnostics.
 See the [pkgbuild compilation documentation](https://pkgbuild.r-lib.org/reference/compile_dll.html).
@@ -347,7 +347,7 @@ as.data.frame(future, values = seq(0, 120, by = .5))  # Density and CDF
 
 The target is `p(Y(t) | history through s, baseline, T > t)`, for `t = s + horizon`.
 This implements the future-survival-conditioned density in Li et al. (2026),
-equation (3), for the fitted spline BJM:
+equation (3), for the fitted spBJM:
 https://doi.org/10.1007/s10985-026-09725-x.
 
 All fitted markers contribute their histories, even when `markers` selects one

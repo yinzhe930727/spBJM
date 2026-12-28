@@ -11,7 +11,7 @@ test_that("registered kernels agree with dense Gaussian algebra", {
   root <- matrix(stats::rnorm(q * q), q, q)
   Omega <- tcrossprod(root) + diag(q)
   Oinv <- solve(Omega)
-  result <- splineBJM:::cpp_sbjm_gaussian_kernel(
+  result <- spBJM:::cpp_sbjm_gaussian_kernel(
     r, Z, R, Oinv, as.numeric(determinant(Omega, logarithm = TRUE)$modulus)
   )
   V <- Z %*% Omega %*% t(Z) + diag(R)
@@ -20,7 +20,7 @@ test_that("registered kernels agree with dense Gaussian algebra", {
     tolerance = 1e-11)
   expect_equal(result$C, solve(Oinv + crossprod(Z, Z / R)),
                tolerance = 1e-11)
-  gls <- splineBJM:::cpp_sbjm_gls_kernel(X, y, Z, result$Rinv, result$C)
+  gls <- spBJM:::cpp_sbjm_gls_kernel(X, y, Z, result$Rinv, result$C)
   expect_equal(gls$XtVX, crossprod(X, solve(V, X)), tolerance = 1e-10)
   expect_equal(drop(gls$XtVy), drop(crossprod(X, solve(V, y))),
                tolerance = 1e-10)
@@ -40,10 +40,10 @@ test_that("six-marker batched kernel agrees with the R oracle", {
     )),
     tail = rep(0.2, length(sdat))
   )
-  basis <- splineBJM:::sbjm_basis_maker(
+  basis <- spBJM:::sbjm_basis_maker(
     range(unlist(lapply(support$nodes, `[[`, "u"))), df
   )
-  A <- lapply(sdat, splineBJM:::sbjm_X_tail, K = K, p = p)
+  A <- lapply(sdat, spBJM:::sbjm_X_tail, K = K, p = p)
   Bf <- lapply(support$nodes, function(nodes) {
     lapply(nodes$u, function(u) as.numeric(basis(u)))
   })
@@ -66,10 +66,10 @@ test_that("six-marker batched kernel agrees with the R oracle", {
                     variance = seq(0.6, 1.1, length.out = K)),
     omega_trend = NULL, residual_trend = NULL
   )
-  compiled <- splineBJM:::.sbjm_engine(
+  compiled <- spBJM:::.sbjm_engine(
     cfg, sdat, support, "compiled"
   )$pass(state, compute_mean = TRUE, compute_variance = TRUE)
-  reference <- splineBJM:::.sbjm_engine(
+  reference <- spBJM:::.sbjm_engine(
     cfg, sdat, support, "reference"
   )$pass(state, compute_mean = TRUE, compute_variance = TRUE)
   expect_equal(compiled, reference, tolerance = 1e-10)
@@ -84,23 +84,23 @@ test_that("tail design and raw event-time covariance are unchanged", {
     y = stats::rnorm(n), mk = sample.int(K, n, replace = TRUE),
     t = stats::runif(n), x = stats::rnorm(p)
   )
-  A <- splineBJM:::sbjm_X_tail(subject, K, p)
+  A <- spBJM:::sbjm_X_tail(subject, K, p)
   expect_identical(dim(A), c(n, K * (2L + p)))
 
   spec <- list(family = "HCS", sd = c(1, 2), rho = 0.2)
-  Omega0 <- splineBJM:::sbjm_Omega(spec)
+  Omega0 <- spBJM:::sbjm_Omega(spec)
   expect_equal(
-    splineBJM:::sbjm_Omega(spec, u = 3, trend = list(slope = 0.2)),
+    spBJM:::sbjm_Omega(spec, u = 3, trend = list(slope = 0.2)),
     exp(0.6) * Omega0, tolerance = 1e-14
   )
   expect_error(
-    splineBJM:::sbjm_Omega(
+    spBJM:::sbjm_Omega(
       spec, u = 3, trend = list(slope = 0.2, center = 1)
     ),
     "original, uncentered"
   )
   expect_error(
-    splineBJM:::sbjm_Omega(spec, u = 3, trend = list(slope = c(0.2, 0.1))),
+    spBJM:::sbjm_Omega(spec, u = 3, trend = list(slope = c(0.2, 0.1))),
     "one finite slope per marker block"
   )
 })
@@ -126,8 +126,8 @@ test_that("marker log-linear congruence preserves correlations for every family"
     )
     multiplier <- exp(0.5 * rep(gamma, each = block_size) * u)
     for (specification in specifications) {
-      base <- splineBJM:::sbjm_Omega(specification)
-      varying <- splineBJM:::sbjm_Omega(
+      base <- spBJM:::sbjm_Omega(specification)
+      varying <- spBJM:::sbjm_Omega(
         specification,
         u = u,
         trend = list(slope = gamma, block_size = block_size)
@@ -150,10 +150,10 @@ test_that("marker-specific trends remain isolated by biomarker", {
 
   for (block_size in c(1L, 2L)) {
     q <- K * block_size
-    base <- splineBJM:::sbjm_Omega(list(
+    base <- spBJM:::sbjm_Omega(list(
       family = "HCS", sd = seq(0.7, 1.2, length.out = q), rho = 0.1
     ))
-    varying <- splineBJM:::sbjm_Omega(
+    varying <- spBJM:::sbjm_Omega(
       list(family = "HCS", sd = seq(0.7, 1.2, length.out = q), rho = 0.1),
       u = u,
       trend = list(slope = gamma, block_size = block_size)
@@ -187,10 +187,10 @@ test_that("RIS marker trends agree in compiled and reference batch engines", {
     )),
     tail = rep(0.2, length(sdat))
   )
-  basis <- splineBJM:::sbjm_basis_maker(
+  basis <- spBJM:::sbjm_basis_maker(
     range(unlist(lapply(support$nodes, `[[`, "u"))), df
   )
-  A <- lapply(sdat, splineBJM:::sbjm_X_tail, K = K, p = p)
+  A <- lapply(sdat, spBJM:::sbjm_X_tail, K = K, p = p)
   Bf <- lapply(support$nodes, function(nodes) {
     lapply(nodes$u, function(u) as.numeric(basis(u)))
   })
@@ -220,10 +220,10 @@ test_that("RIS marker trends agree in compiled and reference batch engines", {
   )
   state$omega_lts <- state$omega
   state$residual_lts <- state$residual
-  compiled <- splineBJM:::.sbjm_engine(
+  compiled <- spBJM:::.sbjm_engine(
     cfg, sdat, support, "compiled"
   )$pass(state, compute_mean = TRUE, compute_variance = TRUE)
-  reference <- splineBJM:::.sbjm_engine(
+  reference <- spBJM:::.sbjm_engine(
     cfg, sdat, support, "reference"
   )$pass(state, compute_mean = TRUE, compute_variance = TRUE)
   expect_equal(compiled, reference, tolerance = 1e-10)

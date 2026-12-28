@@ -13,7 +13,7 @@ Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 
 // cpp_sbjm_batch
 Rcpp::List cpp_sbjm_batch(Rcpp::List subjects, const Eigen::Map<Eigen::MatrixXd> Oinv_finite, double logdetO_finite, const Eigen::Map<Eigen::VectorXd> rvar_finite, const Eigen::Map<Eigen::MatrixXd> Oinv_lts, double logdetO_lts, const Eigen::Map<Eigen::VectorXd> rvar_lts, const Eigen::Map<Eigen::VectorXd> theta_finite, const Eigen::Map<Eigen::VectorXd> theta_tail, int nr, bool compute_mean, bool compute_variance, bool omega_trend_active, const Eigen::Map<Eigen::VectorXd> omega_trend_slope, bool residual_trend_active, const Eigen::Map<Eigen::VectorXd> residual_trend_slope);
-RcppExport SEXP _splineBJM_cpp_sbjm_batch(SEXP subjectsSEXP, SEXP Oinv_finiteSEXP, SEXP logdetO_finiteSEXP, SEXP rvar_finiteSEXP, SEXP Oinv_ltsSEXP, SEXP logdetO_ltsSEXP, SEXP rvar_ltsSEXP, SEXP theta_finiteSEXP, SEXP theta_tailSEXP, SEXP nrSEXP, SEXP compute_meanSEXP, SEXP compute_varianceSEXP, SEXP omega_trend_activeSEXP, SEXP omega_trend_slopeSEXP, SEXP residual_trend_activeSEXP, SEXP residual_trend_slopeSEXP) {
+RcppExport SEXP _spBJM_cpp_sbjm_batch(SEXP subjectsSEXP, SEXP Oinv_finiteSEXP, SEXP logdetO_finiteSEXP, SEXP rvar_finiteSEXP, SEXP Oinv_ltsSEXP, SEXP logdetO_ltsSEXP, SEXP rvar_ltsSEXP, SEXP theta_finiteSEXP, SEXP theta_tailSEXP, SEXP nrSEXP, SEXP compute_meanSEXP, SEXP compute_varianceSEXP, SEXP omega_trend_activeSEXP, SEXP omega_trend_slopeSEXP, SEXP residual_trend_activeSEXP, SEXP residual_trend_slopeSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -39,7 +39,7 @@ END_RCPP
 }
 // cpp_sbjm_gaussian_kernel
 Rcpp::List cpp_sbjm_gaussian_kernel(const Eigen::VectorXd& r, const Eigen::MatrixXd& Z, SEXP R, const Eigen::MatrixXd& Oinv, double logdetO, Rcpp::Nullable<Rcpp::NumericMatrix> X, Rcpp::Nullable<Rcpp::NumericVector> y, bool return_rinv);
-RcppExport SEXP _splineBJM_cpp_sbjm_gaussian_kernel(SEXP rSEXP, SEXP ZSEXP, SEXP RSEXP, SEXP OinvSEXP, SEXP logdetOSEXP, SEXP XSEXP, SEXP ySEXP, SEXP return_rinvSEXP) {
+RcppExport SEXP _spBJM_cpp_sbjm_gaussian_kernel(SEXP rSEXP, SEXP ZSEXP, SEXP RSEXP, SEXP OinvSEXP, SEXP logdetOSEXP, SEXP XSEXP, SEXP ySEXP, SEXP return_rinvSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -57,7 +57,7 @@ END_RCPP
 }
 // cpp_sbjm_gls_kernel
 Rcpp::List cpp_sbjm_gls_kernel(const Eigen::MatrixXd& X, const Eigen::VectorXd& y, const Eigen::MatrixXd& Z, SEXP Rinv, const Eigen::MatrixXd& C);
-RcppExport SEXP _splineBJM_cpp_sbjm_gls_kernel(SEXP XSEXP, SEXP ySEXP, SEXP ZSEXP, SEXP RinvSEXP, SEXP CSEXP) {
+RcppExport SEXP _spBJM_cpp_sbjm_gls_kernel(SEXP XSEXP, SEXP ySEXP, SEXP ZSEXP, SEXP RinvSEXP, SEXP CSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -72,13 +72,13 @@ END_RCPP
 }
 
 static const R_CallMethodDef CallEntries[] = {
-    {"_splineBJM_cpp_sbjm_batch", (DL_FUNC) &_splineBJM_cpp_sbjm_batch, 16},
-    {"_splineBJM_cpp_sbjm_gaussian_kernel", (DL_FUNC) &_splineBJM_cpp_sbjm_gaussian_kernel, 8},
-    {"_splineBJM_cpp_sbjm_gls_kernel", (DL_FUNC) &_splineBJM_cpp_sbjm_gls_kernel, 5},
+    {"_spBJM_cpp_sbjm_batch", (DL_FUNC) &_spBJM_cpp_sbjm_batch, 16},
+    {"_spBJM_cpp_sbjm_gaussian_kernel", (DL_FUNC) &_spBJM_cpp_sbjm_gaussian_kernel, 8},
+    {"_spBJM_cpp_sbjm_gls_kernel", (DL_FUNC) &_spBJM_cpp_sbjm_gls_kernel, 5},
     {NULL, NULL, 0}
 };
 
-RcppExport void R_init_splineBJM(DllInfo *dll) {
+RcppExport void R_init_spBJM(DllInfo *dll) {
     R_registerRoutines(dll, NULL, CallEntries, NULL, NULL);
     R_useDynamicSymbols(dll, FALSE);
 }

@@ -1,8 +1,8 @@
 ---
-title: "Using splineBJM with Your Own Data"
+title: "Using spBJM with Your Own Data"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Using splineBJM with Your Own Data}
+  %\VignetteIndexEntry{Using spBJM with Your Own Data}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -32,7 +32,7 @@ prospective data. Creating these columns before preparation keeps the recipe
 serializable and prevents data-dependent formula calls from being re-estimated.
 
 ```{r workflow, eval=FALSE}
-library(splineBJM)
+library(spBJM)
 
 training_subject <- longitudinal_train[!duplicated(longitudinal_train$id), ]
 age_center <- mean(training_subject$age)

@@ -1,4 +1,4 @@
-ns <- function(name) getFromNamespace(name, 'splineBJM')
+ns <- function(name) getFromNamespace(name, 'spBJM')
 
 no_lts_fixture <- function(n = 40L, seed = 916L, K = 1L) {
   set.seed(seed)

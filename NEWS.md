@@ -1,3 +1,10 @@
+# spBJM 0.1.16.9002
+
+* The package name is now `spBJM`, for semiparametric backward joint models.
+  Load it with `library(spBJM)`. Function names, model objects, and numerical
+  methods are unchanged. The simulation studies still use the original
+  package versions listed in `PROVENANCE.md`.
+
 # splineBJM 0.1.16.9002
 
 - Add `sbjm_predict_states()` for event risk and event-free ranges of any

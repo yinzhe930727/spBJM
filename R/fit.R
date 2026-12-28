@@ -1,4 +1,4 @@
-#' Fit a spline backward joint model
+#' Fit a semiparametric backward joint model
 #'
 #' @param data An `sbjm_data` object from [sbjm_prepare()].
 #' @param tau Long-term-survivor threshold in the same units as event time.

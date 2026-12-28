@@ -638,7 +638,7 @@
 
 .sbjm_frontend_require <- function(package) {
   if (!requireNamespace(package, quietly = TRUE)) {
-    stop("the Spline BJM front-end requires the '", package, "' package.",
+    stop("the spBJM front-end requires the '", package, "' package.",
          call. = FALSE)
   }
 }

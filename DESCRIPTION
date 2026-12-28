@@ -1,10 +1,10 @@
-Package: splineBJM
+Package: spBJM
 Type: Package
-Title: Spline Backward Joint Models for Dynamic Prediction
+Title: Semiparametric Backward Joint Models for Dynamic Prediction
 Version: 0.1.16.9002
 Authors@R: person("Zhe", "Yin", role = c("aut", "cre"),
     email = "yinzhe930727@gmail.com")
-Description: Fits spline backward joint models to multivariate longitudinal
+Description: Fits semiparametric backward joint models to multivariate longitudinal
     biomarkers and a time-to-event outcome, produces dynamic event-risk
     predictions, and evaluates them with time-dependent discrimination and
     calibration metrics. Random-effect and residual covariance components can

@@ -25,10 +25,10 @@ fluctuation_fixture <- function(n = 48L, seed = 44L) {
 test_that("constant-LMM covariance scores match finite differences", {
   skip_if_not_installed("numDeriv")
   data <- fluctuation_fixture()
-  prepared <- splineBJM:::.sbjm_constancy_subjects(data, "full", "RIS")
-  fit <- splineBJM:::.sbjm_constancy_fit(prepared$subjects, "RIS")
+  prepared <- spBJM:::.sbjm_constancy_subjects(data, "full", "RIS")
+  fit <- spBJM:::.sbjm_constancy_fit(prepared$subjects, "RIS")
   numeric_gradient <- numDeriv::grad(
-    function(par) splineBJM:::.sbjm_constancy_evaluate(
+    function(par) spBJM:::.sbjm_constancy_evaluate(
       par, prepared$subjects, "RIS", fit$beta
     )$nll,
     fit$par
@@ -45,10 +45,10 @@ test_that("constant-LMM covariance scores match finite differences", {
 
 test_that("Woodbury subject scores and information match dense algebra", {
   data <- fluctuation_fixture(32L)
-  subjects <- splineBJM:::.sbjm_constancy_subjects(
+  subjects <- spBJM:::.sbjm_constancy_subjects(
     data, "full", "RIS"
   )$subjects
-  fit <- splineBJM:::.sbjm_constancy_fit(subjects, "RIS")
+  fit <- spBJM:::.sbjm_constancy_fit(subjects, "RIS")
   covariance <- fit$covariance
   k <- length(fit$beta); p <- length(fit$par)
   score <- matrix(0, length(subjects), k + p)
@@ -90,9 +90,9 @@ test_that("full-grid ties use one grouped post-jump value", {
   data <- fluctuation_fixture(72L, 205L)
   data$data$evt <- 1L
   data$data$fup_time <- round(data$data$fup_time)
-  prepared <- splineBJM:::.sbjm_constancy_subjects(data, "event", "RI")
-  fit <- splineBJM:::.sbjm_constancy_fit(prepared$subjects, "RI")
-  order <- splineBJM:::.sbjm_constancy_order(
+  prepared <- spBJM:::.sbjm_constancy_subjects(data, "event", "RI")
+  fit <- spBJM:::.sbjm_constancy_fit(prepared$subjects, "RI")
+  order <- spBJM:::.sbjm_constancy_order(
     prepared$subject, data$baseline, "event"
   )
   event_grid <- sort(unique(prepared$subject$fup_time))
@@ -105,7 +105,7 @@ test_that("full-grid ties use one grouped post-jump value", {
   expect_equal(unname(order$q),
                1 * outer(prepared$subject$fup_time, event_grid, `<=`))
 
-  statistic <- splineBJM:::.sbjm_constancy_statistic(fit, order)
+  statistic <- spBJM:::.sbjm_constancy_statistic(fit, order)
   cumulative <- t(order$q) %*% fit$scores
   whitened <- t(forwardsolve(t(chol(fit$information)), t(cumulative)))
   manual_path <- rowSums(whitened^2)
@@ -124,7 +124,7 @@ test_that("grouping does not manufacture an ordering within a complete tie", {
     tie_rank = NA_integer_, tie_size = 2L, tail_probability = 0,
     survival = NULL, warnings = character()
   )
-  grouped <- splineBJM:::.sbjm_constancy_statistic(fit, order)
+  grouped <- spBJM:::.sbjm_constancy_statistic(fit, order)
   pseudo_cumulative <- rbind(fit$scores[1L, ], colSums(fit$scores))
   pseudo_path <- rowSums(pseudo_cumulative^2) / 2
   pseudo_statistic <- sum(c(.5, .5) * pseudo_path)
@@ -147,12 +147,12 @@ test_that("grouped full-grid statistic is invariant to subject relabeling", {
   ]
 
   evaluate <- function(x) {
-    prepared <- splineBJM:::.sbjm_constancy_subjects(x, "event", "RI")
-    fit <- splineBJM:::.sbjm_constancy_fit(prepared$subjects, "RI")
-    order <- splineBJM:::.sbjm_constancy_order(
+    prepared <- spBJM:::.sbjm_constancy_subjects(x, "event", "RI")
+    fit <- spBJM:::.sbjm_constancy_fit(prepared$subjects, "RI")
+    order <- spBJM:::.sbjm_constancy_order(
       prepared$subject, x$baseline, "event"
     )
-    splineBJM:::.sbjm_constancy_statistic(fit, order)$statistic
+    spBJM:::.sbjm_constancy_statistic(fit, order)$statistic
   }
   expect_equal(evaluate(data), evaluate(relabeled), tolerance = 1e-8)
 })
@@ -160,20 +160,20 @@ test_that("grouped full-grid statistic is invariant to subject relabeling", {
 test_that("raw fitted-score statistic is affine invariant", {
   data <- fluctuation_fixture(52L, 207L)
   data$data$evt <- 1L
-  prepared <- splineBJM:::.sbjm_constancy_subjects(data, "event", "RI")
-  order <- splineBJM:::.sbjm_constancy_order(
+  prepared <- spBJM:::.sbjm_constancy_subjects(data, "event", "RI")
+  order <- spBJM:::.sbjm_constancy_order(
     prepared$subject, data$baseline, "event"
   )
-  fit <- splineBJM:::.sbjm_constancy_fit(prepared$subjects, "RI")
+  fit <- spBJM:::.sbjm_constancy_fit(prepared$subjects, "RI")
   transformed <- lapply(prepared$subjects, function(subject) {
     subject$y <- 2.3 + 1.7 * subject$y
     subject
   })
-  transformed_fit <- splineBJM:::.sbjm_constancy_fit(
+  transformed_fit <- spBJM:::.sbjm_constancy_fit(
     transformed, "RI"
   )
-  original_statistic <- splineBJM:::.sbjm_constancy_statistic(fit, order)
-  transformed_statistic <- splineBJM:::.sbjm_constancy_statistic(
+  original_statistic <- spBJM:::.sbjm_constancy_statistic(fit, order)
+  transformed_statistic <- spBJM:::.sbjm_constancy_statistic(
     transformed_fit, order
   )
   expect_true(fit$qualified)
@@ -186,14 +186,14 @@ test_that("raw fitted-score statistic is affine invariant", {
 
 test_that("the terminal atom retains only the fitted score residual", {
   data <- fluctuation_fixture(72L, 208L)
-  prepared <- splineBJM:::.sbjm_constancy_subjects(data, "full", "RI")
-  fit <- splineBJM:::.sbjm_constancy_fit(prepared$subjects, "RI")
-  order <- splineBJM:::.sbjm_constancy_order(
+  prepared <- spBJM:::.sbjm_constancy_subjects(data, "full", "RI")
+  fit <- spBJM:::.sbjm_constancy_fit(prepared$subjects, "RI")
+  order <- spBJM:::.sbjm_constancy_order(
     prepared$subject, data$baseline, "full"
   )
   expect_true(is.infinite(tail(order$grid, 1L)))
   expect_equal(unname(order$q[, ncol(order$q)]), rep(1, nrow(order$q)))
-  statistic <- splineBJM:::.sbjm_constancy_statistic(fit, order)
+  statistic <- spBJM:::.sbjm_constancy_statistic(fit, order)
   expect_equal(
     tail(statistic$process$score, 1L), fit$standardized_score^2,
     tolerance = 1e-12
@@ -205,16 +205,16 @@ test_that("the terminal atom retains only the fitted score residual", {
 
 test_that("null simulation is deterministic and restandardized", {
   data <- fluctuation_fixture(36L, 333L)
-  prepared <- splineBJM:::.sbjm_constancy_subjects(data, "full", "RI")
-  fit <- splineBJM:::.sbjm_constancy_fit(prepared$subjects, "RI")
+  prepared <- spBJM:::.sbjm_constancy_subjects(data, "full", "RI")
+  fit <- spBJM:::.sbjm_constancy_fit(prepared$subjects, "RI")
   set.seed(818L)
   old_seed <- .Random.seed
-  streams <- splineBJM:::.sbjm_constancy_rng_streams(11L, 2L)
+  streams <- spBJM:::.sbjm_constancy_rng_streams(11L, 2L)
   expect_identical(.Random.seed, old_seed)
-  first <- splineBJM:::.sbjm_constancy_simulate_null(
+  first <- spBJM:::.sbjm_constancy_simulate_null(
     prepared$subjects, fit, "RI", streams[[1L]], TRUE
   )
-  second <- splineBJM:::.sbjm_constancy_simulate_null(
+  second <- spBJM:::.sbjm_constancy_simulate_null(
     prepared$subjects, fit, "RI", streams[[1L]], TRUE
   )
   expect_equal(first, second, tolerance = 0)
@@ -295,7 +295,7 @@ test_that("socket bootstrap workers use the loaded package and preserve draws", 
 
 test_that("parallel failures retain attempt order and the same failure cap", {
   skip_on_os("windows") # Mocked namespace bindings are inherited by fork workers.
-  streams <- splineBJM:::.sbjm_constancy_rng_streams(9L, 5L)
+  streams <- spBJM:::.sbjm_constancy_rng_streams(9L, 5L)
   local_mocked_bindings(
     .sbjm_constancy_simulate_null = function(subjects, fit, random, state,
                                            restandardize) {
@@ -309,9 +309,9 @@ test_that("parallel failures retain attempt order and the same failure cap", {
     },
     .sbjm_constancy_statistic = function(fit, order) {
       list(statistic = fit$index, mean = fit$index, covariance = 0)
-    }, .package = "splineBJM"
+    }, .package = "spBJM"
   )
-  run <- function(workers, B) splineBJM:::.sbjm_constancy_parametric_bootstrap(
+  run <- function(workers, B) spBJM:::.sbjm_constancy_parametric_bootstrap(
     list(), list(par = 0), list(), list(statistic = 1, mean = 1, covariance = 0),
     B, 9L, "RI", TRUE, 5L, workers
   )
@@ -330,13 +330,13 @@ test_that("parallel failures retain attempt order and the same failure cap", {
 
 test_that("score tolerance changes qualification without changing lme4 estimates", {
   data <- fluctuation_fixture()
-  subjects <- splineBJM:::.sbjm_constancy_subjects(data, "full", "RIS")$subjects
-  fit <- splineBJM:::.sbjm_constancy_fit(subjects, "RIS",
+  subjects <- spBJM:::.sbjm_constancy_subjects(data, "full", "RIS")$subjects
+  fit <- spBJM:::.sbjm_constancy_fit(subjects, "RIS",
     score_tol = 1)
   expect_gt(fit$standardized_score, 0)
-  strict <- splineBJM:::.sbjm_constancy_fit(subjects, "RIS",
+  strict <- spBJM:::.sbjm_constancy_fit(subjects, "RIS",
     score_tol = fit$standardized_score / 2)
-  loose <- splineBJM:::.sbjm_constancy_fit(subjects, "RIS",
+  loose <- spBJM:::.sbjm_constancy_fit(subjects, "RIS",
     score_tol = fit$standardized_score * 2)
   expect_false(strict$qualified)
   expect_true(loose$qualified)
@@ -384,16 +384,16 @@ test_that("lme4 templates are initialized inside socket workers", {
 test_that("a package refit does not mutate its reusable template", {
   skip_if_not_installed("lme4")
   data <- fluctuation_fixture()
-  subjects <- splineBJM:::.sbjm_constancy_subjects(data, "full", "RIS")$subjects
+  subjects <- spBJM:::.sbjm_constancy_subjects(data, "full", "RIS")$subjects
   control <- lme4::lmerControl(optimizer = "bobyqa",
     optCtrl = list(rhoend = 1e-10, maxfun = 100000L))
-  context <- splineBJM:::.sbjm_constancy_lme4_context(subjects, "RIS", control)
+  context <- spBJM:::.sbjm_constancy_lme4_context(subjects, "RIS", control)
   theta <- lme4::getME(context$template, "theta")
   response <- context$template@frame$y
-  fit <- splineBJM:::.sbjm_constancy_fit(subjects, "RIS")
-  simulated <- splineBJM:::.sbjm_constancy_simulate_null(subjects, fit, "RIS",
-    splineBJM:::.sbjm_constancy_rng_streams(9L, 1L)[[1L]], TRUE)
-  splineBJM:::.sbjm_constancy_lme4_refit(simulated, "RIS", context, 1e-4)
+  fit <- spBJM:::.sbjm_constancy_fit(subjects, "RIS")
+  simulated <- spBJM:::.sbjm_constancy_simulate_null(subjects, fit, "RIS",
+    spBJM:::.sbjm_constancy_rng_streams(9L, 1L)[[1L]], TRUE)
+  spBJM:::.sbjm_constancy_lme4_refit(simulated, "RIS", context, 1e-4)
   expect_identical(lme4::getME(context$template, "theta"), theta)
   expect_identical(context$template@frame$y, response)
 })
@@ -409,9 +409,9 @@ test_that("package warnings survive same-data retries and failed draws", {
       stop(error)
     }
     list(qualified = TRUE, package_diagnostics = "fresh package warning")
-  }, .package = "splineBJM")
+  }, .package = "spBJM")
   subjects <- list(y = 1:4)
-  result <- splineBJM:::.sbjm_constancy_lme4_refit(subjects, "RI",
+  result <- spBJM:::.sbjm_constancy_lme4_refit(subjects, "RI",
     list(), 1e-4)
   expect_true(result$retried)
   expect_identical(seen, list(subjects, subjects))
@@ -425,8 +425,8 @@ test_that("failed package attempts keep their diagnostics in the public ledger",
     .sbjm_constancy_simulate_null = function(...) list(),
     .sbjm_constancy_lme4_refit = function(...) list(fit = NULL,
       retried = TRUE, error = "same-data retry failed", package_diagnostics = "retained package warning"),
-    .package = "splineBJM")
-  result <- splineBJM:::.sbjm_constancy_parametric_bootstrap(list(), list(par = 0),
+    .package = "spBJM")
+  result <- spBJM:::.sbjm_constancy_parametric_bootstrap(list(), list(par = 0),
     list(), list(statistic = 1, mean = 1, covariance = 1), B = 2L, seed = 9L,
     random = "RI", restandardize = TRUE,
     max_attempts = 3L)
@@ -439,14 +439,14 @@ test_that("failed package attempts keep their diagnostics in the public ledger",
 test_that("package fits retain package diagnostics", {
   skip_if_not_installed("lme4")
   data <- fluctuation_fixture()
-  subjects <- splineBJM:::.sbjm_constancy_subjects(data, "full", "RI")$subjects
-  context <- splineBJM:::.sbjm_constancy_lme4_context(subjects, "RI", lme4::lmerControl())
+  subjects <- spBJM:::.sbjm_constancy_subjects(data, "full", "RI")$subjects
+  context <- spBJM:::.sbjm_constancy_lme4_context(subjects, "RI", lme4::lmerControl())
   original_refit <- lme4::refit
   local_mocked_bindings(refit = function(...) {
     warning("record this package warning")
     original_refit(...)
   }, .package = "lme4")
-  result <- splineBJM:::.sbjm_constancy_lme4_refit(subjects, "RI",
+  result <- spBJM:::.sbjm_constancy_lme4_refit(subjects, "RI",
     context, 1e-4)
   expect_true(result$fit$qualified)
   expect_match(result$package_diagnostics, "record this package warning")
@@ -456,10 +456,10 @@ test_that("package fits retain package diagnostics", {
 test_that("observed score evaluation agrees with lme4 ML without optimization", {
   data <- fluctuation_fixture()
   for (random in c("RI", "RIS")) {
-    subjects <- splineBJM:::.sbjm_constancy_subjects(data, "full", random)$subjects
-    context <- splineBJM:::.sbjm_constancy_lme4_context(subjects, random,
-      splineBJM:::.sbjm_constancy_lme4_control())
-    fit <- splineBJM:::.sbjm_constancy_lme4_extract(context$template,
+    subjects <- spBJM:::.sbjm_constancy_subjects(data, "full", random)$subjects
+    context <- spBJM:::.sbjm_constancy_lme4_context(subjects, random,
+      spBJM:::.sbjm_constancy_lme4_control())
+    fit <- spBJM:::.sbjm_constancy_lme4_extract(context$template,
       subjects, random, character(), 1e-4)
     expect_equal(unname(fit$beta), unname(lme4::fixef(context$template)), tolerance = 1e-9)
     expect_equal(as.numeric(fit$covariance$G), as.numeric(lme4::VarCorr(context$template)$id),
@@ -477,11 +477,11 @@ test_that("obsolete calls and lme4 design reductions fail explicitly", {
   data <- fluctuation_fixture()
   expect_error(sbjm_test_marker(data, 3L, 9L, "RI", 500L), "Use named screening")
   expect_error(sbjm_test_marker(data, bootstrap_engine = "internal"), "were removed")
-  subjects <- splineBJM:::.sbjm_constancy_subjects(data, "full", "RI")$subjects
+  subjects <- spBJM:::.sbjm_constancy_subjects(data, "full", "RI")$subjects
   subjects <- lapply(subjects, function(x) { x$X <- cbind(x$X, x$X[, 1]); x })
-  context <- splineBJM:::.sbjm_constancy_lme4_context(subjects, "RI",
-    splineBJM:::.sbjm_constancy_lme4_control())
-  expect_error(splineBJM:::.sbjm_constancy_lme4_extract(context$template,
+  context <- spBJM:::.sbjm_constancy_lme4_context(subjects, "RI",
+    spBJM:::.sbjm_constancy_lme4_control())
+  expect_error(spBJM:::.sbjm_constancy_lme4_extract(context$template,
     subjects, "RI", character(), 1e-4), "changed the fixed-effect columns")
 })
 

@@ -31,7 +31,7 @@
       diagnostics <<- c(diagnostics, conditionMessage(m)); invokeRestart("muffleMessage")
     })
   provenance <- list(pid = Sys.getpid(),
-    splineBJM_path = getNamespaceInfo(asNamespace("splineBJM"), "path"),
+    spBJM_path = getNamespaceInfo(asNamespace("spBJM"), "path"),
     lme4_path = getNamespaceInfo(asNamespace("lme4"), "path"),
     lme4_version = as.character(utils::packageVersion("lme4")),
     initialization_diagnostics = unique(diagnostics))

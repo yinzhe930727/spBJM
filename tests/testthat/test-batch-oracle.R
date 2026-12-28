@@ -12,9 +12,9 @@ test_that("batch passes preserve the node-wise R oracle at support boundaries", 
       data.frame(u = seq(2, 6, length.out = 9L),
                  p = c(0, 1e-15, rep(0.1, 7L)))
     ), tail = c(1, 0, 0.3))
-    basis <- splineBJM:::sbjm_basis_maker(c(2, 6), df)
+    basis <- spBJM:::sbjm_basis_maker(c(2, 6), df)
     cfg <- list(K = K, q = q, nD = df * nE, nE = nE,
-      A = lapply(sdat, splineBJM:::sbjm_X_tail, K = K, p = p),
+      A = lapply(sdat, spBJM:::sbjm_X_tail, K = K, p = p),
       Bf = lapply(support$nodes, function(nodes) lapply(nodes$u, basis)),
       Zlist = lapply(sdat, function(x) {
         Z <- matrix(0, length(x$y), q)
@@ -29,8 +29,8 @@ test_that("batch passes preserve the node-wise R oracle at support boundaries", 
       omega_lts = list(family = "IND", sd = rep(1.1, q)),
       residual = list(family = "MARKER_DIAG", variance = rep(0.7, K)),
       residual_lts = list(family = "MARKER_DIAG", variance = rep(1.2, K)))
-    compiled <- splineBJM:::.sbjm_engine(cfg, sdat, support, "compiled")$pass
-    reference <- splineBJM:::.sbjm_engine(cfg, sdat, support, "reference")$pass
+    compiled <- spBJM:::.sbjm_engine(cfg, sdat, support, "compiled")$pass
+    reference <- spBJM:::.sbjm_engine(cfg, sdat, support, "reference")$pass
     for (trend in c(FALSE, TRUE)) {
       state$omega_trend <- if (trend) list(slope = rep(0.03, K)) else NULL
       state$residual_trend <- if (trend) list(slope = rep(-0.02, K)) else NULL

@@ -2,7 +2,7 @@
 % Please edit documentation in R/fit.R
 \name{sbjm_fit}
 \alias{sbjm_fit}
-\title{Fit a spline backward joint model}
+\title{Fit a semiparametric backward joint model}
 \usage{
 sbjm_fit(
   data,
@@ -115,7 +115,7 @@ A `spline_bjm` model. `baseline_labels` maps safe internal design
   the base parameters.
 }
 \description{
-Fit a spline backward joint model
+Fit a semiparametric backward joint model
 }
 \details{
 No-LTS fitting relies on parametric survival-tail and longitudinal

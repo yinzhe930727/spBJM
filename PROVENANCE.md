@@ -1,5 +1,12 @@
 # Manuscript simulations and package source
 
+The R package is now called `spBJM`. The new source package and the
+synthetic example use that name. The archived `splineBJM` versions retain
+their original namespaces, checksums and study assignments. The package
+rename preserves the 0.1.16.9002 numerical implementation and function names.
+
+## Original simulation sources
+
 The [simulation directory](simulations/README.md) contains the 14 December
 2026 reproducibility bundle. The bundled splineBJM 0.1.16.9002 source was
 built from commit `42cd4b695945e506feb2eabde294138e0b8cf7ca`. Section 4.1

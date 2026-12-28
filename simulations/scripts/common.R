@@ -21,14 +21,15 @@ use_library <- function(which) {
   )
   lib <- file.path("libraries", which)
   .libPaths(c(lib, .libPaths()))
-  if (!dir.exists(lib) || !requireNamespace("splineBJM", quietly = TRUE) ||
-    as.character(packageVersion("splineBJM")) != expected) {
-    stop("Expected splineBJM ", expected, ". Run Rscript setup.R ", which, " first.")
+  package <- if (which == "current") "spBJM" else "splineBJM"
+  if (!dir.exists(lib) || !requireNamespace(package, quietly = TRUE) ||
+      as.character(getNamespaceVersion(package)) != expected) {
+    stop("Expected ", package, " ", expected, ". Run Rscript setup.R ", which, " first.")
   }
   # JMbayes2 starts independent R workers. Give them the same local library
   # search order as the parent process, including the pinned dependency versions.
   Sys.setenv(R_LIBS = paste(.libPaths(), collapse = .Platform$path.sep))
-  suppressPackageStartupMessages(library(splineBJM))
+  suppressPackageStartupMessages(library(package, character.only = TRUE))
 }
 
 # A new R session keeps simulation seeds and package namespaces separate.
